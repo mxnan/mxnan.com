@@ -57,7 +57,7 @@ const ThemeToggle = () => {
                     viewBox="0 0 25 25"
                     fill="none"
                     aria-hidden="true"
-                    className="absolute transition-transform duration-700 ease-in-out motion-reduce:transition-none dark:scale-0"
+                    className="absolute transition-transform duration-(--duration-fast) ease-in-out motion-reduce:transition-none dark:scale-0"
                 >
                     <path
                         d={SUN_CIRCLE}
@@ -84,7 +84,7 @@ const ThemeToggle = () => {
                     viewBox="0 0 25 25"
                     fill="none"
                     aria-hidden="true"
-                    className="absolute scale-0 transition-transform duration-700 ease-in-out motion-reduce:transition-none dark:scale-100"
+                    className="absolute scale-0 transition-transform duration-(--duration-fast) ease-in-out motion-reduce:transition-none dark:scale-100"
                 >
                     <path
                         d={MOON}

@@ -29,7 +29,7 @@ export function CollapsibleCodeBlock({
                 <CollapsibleContent
                     forceMount
                     className={cn(
-                        "overflow-hidden transition-all duration-300 ease-out",
+                        "overflow-hidden transition-[max-height] duration-[var(--duration-modal)] ease-out",
                         !isOpened && "max-h-56 sm:max-h-80"
                     )}
                 >

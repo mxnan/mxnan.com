@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { durations, easings } from "@/lib/motion/easings";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 interface TaglineRevealProps {
   lines: string[];
@@ -8,6 +10,7 @@ interface TaglineRevealProps {
 
 export default function TaglineReveal({ lines }: TaglineRevealProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const el = containerRef.current;
@@ -20,14 +23,22 @@ export default function TaglineReveal({ lines }: TaglineRevealProps) {
         if (!entry.isIntersecting) return;
         // Reveal words in reading order with a small stagger
         wordEls.forEach((w, i) => {
-          // stagger by 80ms per word
-          window.setTimeout(() => {
-            w.style.transition = "opacity 700ms cubic-bezier(0.32,0.72,0,1), transform 700ms cubic-bezier(0.32,0.72,0,1), filter 700ms cubic-bezier(0.32,0.72,0,1)";
+          const reveal = () => {
+            w.style.transition = reducedMotion
+              ? "none"
+              : `opacity ${durations.slow}s ${easings.drawer}, transform ${durations.slow}s ${easings.drawer}, filter ${durations.slow}s ${easings.drawer}`;
             w.style.opacity = "1";
             w.style.transform = "translateY(0px)";
             w.style.filter = "blur(0px)";
             w.style.color = "inherit";
-          }, i * 80);
+          };
+          // Reduced motion: instant reveal, no stagger
+          if (reducedMotion) {
+            reveal();
+          } else {
+            // stagger by 80ms per word
+            window.setTimeout(reveal, i * 80);
+          }
         });
         observer.disconnect();
       });
@@ -42,11 +53,11 @@ export default function TaglineReveal({ lines }: TaglineRevealProps) {
     observer.observe(el);
 
     return () => observer.disconnect();
-  }, []);
+  }, [reducedMotion]);
 
   return (
     <section className="my-12">
-      <div ref={containerRef} className="max-w-[680px] mx-auto text-center">
+      <div ref={containerRef} className="max-w-170 mx-auto text-center">
         {lines.map((line, idx) => (
           <h2
             key={idx}

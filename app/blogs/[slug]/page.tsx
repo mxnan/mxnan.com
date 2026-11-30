@@ -90,7 +90,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           alt={post.title}
           width={1200}
           height={630}
-          className="w-min h-auto aspect-video rounded-lg mb-8"
+          sizes="(max-width: 768px) 100vw, 768px"
+          className="mb-8 h-auto w-full rounded-lg"
           priority
         />
         <MDXContent code={post.body} />

@@ -10,7 +10,7 @@ export default function Header() {
   const pathname = usePathname();
   return (
     <header className="fixed inset-x-0 top-4 z-50">
-      <div className="mx-auto w-max pointer-none">
+      <div className="mx-auto w-max">
         <nav
           className="mt-4 p-3 rounded-full border bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/20 w-max "
           aria-label="Main navigation"
@@ -40,7 +40,7 @@ export default function Header() {
                       size="icon"
                       title={label}
                       aria-label={ariaLabel}
-                      className="transition-transform duration-200 ease-in-out transform-gpu hover:-translate-y-0.5 hover:scale-105 focus-visible:scale-105"
+                      className="transition-transform duration-[var(--duration-base)] ease-in-out transform-gpu hover:-translate-y-0.5 hover:scale-105 focus-visible:scale-105"
                     >
                       <Icon size={16} className="stroke-3" />
                     </Button>

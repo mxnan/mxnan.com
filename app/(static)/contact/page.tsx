@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FormSection } from "@/components/site-assets/form-section";
+import { ContactFormShowcase } from "@/components/site-assets/contactforms";
 import {
   DEFAULT_OG_IMAGE,
   SITE_LOCALE,
@@ -40,16 +40,22 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen flex items-start justify-center pt-28 px-4">
-      <div className="max-w-3xl w-full">
-        <section className="max-w-3xl mx-auto">
-          <h1 className="text-3xl font-semibold">Let’s talk about your project</h1>
-          <p className="mt-4 text-muted-foreground">Send a short brief or a link to examples. If it’s a good fit I’ll reply with timing and next steps within 48 hours.</p>
+    <main className="min-h-screen px-4 pt-28 pb-24">
+      <div className="mx-auto w-full max-w-6xl">
+        <header className="mx-auto max-w-3xl text-center">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Let’s talk about your project
+          </h1>
+          <p className="mt-4 text-muted-foreground">
+            Send a short brief, a link to examples, or just a hello. Pick the
+            form that fits — I&apos;ll reply with timing and next steps within 48
+            hours.
+          </p>
+        </header>
 
-          <div className="mt-8">
-            <FormSection />
-          </div>
-        </section>
+        <div className="mt-16">
+          <ContactFormShowcase />
+        </div>
       </div>
     </main>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useMemo } from "react";
 import { motionValue, animate } from "motion";
+import { durations, easings } from "@/lib/motion/easings";
 
 const RING_SIZE = 32;
 const DOT_SIZE = 6;
@@ -9,6 +10,9 @@ const DOT_HALF = DOT_SIZE / 2;
 const RING_BASE_OPACITY = 0.9;
 const DOT_BASE_OPACITY = 0.9;
 
+// Per-role springs: the ring can trail slightly, its size settles a touch
+// faster, and the dot must feel glued to the pointer. A single generic spring
+// makes the dot lag behind the cursor.
 const RING_SPRING = {
   type: "spring" as const,
   stiffness: 260,
@@ -27,7 +31,8 @@ const DOT_SPRING = {
   damping: 40,
   mass: 0.2,
 };
-const FADE = { duration: 0.12 };
+
+const FADE = { duration: durations.fast };
 const INSTANT = { duration: 0 };
 
 type CursorVariant = "default" | "invert" | "takeover";
@@ -87,12 +92,25 @@ export function Cursor() {
     const dot = dotRef.current;
     if (!ring || !dot) return;
 
+    // Size only changes when a takeover target is entered or left; writing it
+    // on every pointer frame would trigger layout. Position and opacity stay
+    // compositor-only. Size is kept as width/height (not transform scale) so
+    // borders and border-radius on takeover targets are not distorted.
+    let lastW = -1;
+    let lastH = -1;
+
     const paint = () => {
       const w = ringW.get();
       const h = ringH.get();
       const v = visible.get();
-      ring.style.width = `${w}px`;
-      ring.style.height = `${h}px`;
+      if (w !== lastW) {
+        ring.style.width = `${w}px`;
+        lastW = w;
+      }
+      if (h !== lastH) {
+        ring.style.height = `${h}px`;
+        lastH = h;
+      }
       ring.style.transform = `translate3d(${ringX.get() - w / 2}px, ${ringY.get() - h / 2}px, 0)`;
       ring.style.opacity = `${RING_BASE_OPACITY * v}`;
       dot.style.transform = `translate3d(${dotX.get() - DOT_HALF}px, ${dotY.get() - DOT_HALF}px, 0)`;
@@ -244,9 +262,11 @@ export function Cursor() {
     // pointer — resync hover state + pinned rect so the cursor doesn't lag
     // or stay attached to an element that scrolled away.
     let raf = 0;
+    let lastHoverSync = 0;
     const resync = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
+        if (!state.current.isFinePointer) return;
         if (state.current.activeEl) {
           // Element may have been removed from the DOM between frames
           // (route change, conditional render) — fall back gracefully.
@@ -257,6 +277,11 @@ export function Cursor() {
           snapToRect(state.current.activeEl.getBoundingClientRect());
           return;
         }
+        // Hit-testing every scroll frame is expensive; hover state does not
+        // need per-frame accuracy, so throttle it.
+        const now = performance.now();
+        if (now - lastHoverSync < 100) return;
+        lastHoverSync = now;
         applyTarget(
           readCursorTarget(
             document.elementFromPoint(state.current.lastX, state.current.lastY),
@@ -333,7 +358,7 @@ export function Cursor() {
         ref={ringRef}
         aria-hidden="true"
         role="presentation"
-        className="fixed left-0 top-0 pointer-events-none z-[999] border-2"
+        className="fixed left-0 top-0 pointer-events-none z-999 border-2"
         style={{
           width: RING_SIZE,
           height: RING_SIZE,
@@ -341,16 +366,19 @@ export function Cursor() {
           borderColor: "var(--foreground)",
           backgroundColor: "transparent",
           opacity: 0,
-          transition:
-            "border-radius 180ms ease, background-color 180ms ease, border-color 180ms ease",
-          willChange: "transform, width, height, opacity",
+          transition: [
+            `border-radius ${durations.base}s ${easings.default}`,
+            `background-color ${durations.base}s ${easings.default}`,
+            `border-color ${durations.base}s ${easings.default}`,
+          ].join(", "),
+          willChange: "transform, opacity",
         }}
       />
       <div
         ref={dotRef}
         aria-hidden="true"
         role="presentation"
-        className="fixed left-0 top-0 pointer-events-none z-[999] rounded-full"
+        className="fixed left-0 top-0 pointer-events-none z-999 rounded-full"
         style={{
           width: DOT_SIZE,
           height: DOT_SIZE,

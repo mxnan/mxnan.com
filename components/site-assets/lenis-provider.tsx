@@ -15,10 +15,9 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     <ReactLenis
       root
       options={{
-        duration: 1.2,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
+        // `lerp` drives the smoothing; `duration`/`easing` are ignored when set.
         lerp: 0.1,
+        smoothWheel: true,
         autoRaf: true,
         allowNestedScroll: true,
       }}

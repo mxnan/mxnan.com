@@ -118,6 +118,23 @@
   --sidebar-accent-foreground: oklch(0.18 0 0);
   --sidebar-border: oklch(0.88 0 0);
   --sidebar-ring: oklch(0.65 0 0);
+
+  /* Motion — easings (custom curves; the Tailwind/Motion built-ins are never
+     used for UI work). Consumed via `ease-out`, `ease-in-out`, `ease`, … or
+     `var(--ease-out)` etc. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-linear: linear;
+
+  /* Motion — durations (consumed as `duration-[var(--duration-*)]`) */
+  --duration-press: 160ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --duration-modal: 300ms;
+  --duration-toast: 400ms;
 }
 
 /* ─── Dark Theme ────────────────────────────────────────────── */
@@ -197,8 +214,30 @@
       "calt" 1;
   }
 
+/* Hide scrollbars app-wide while keeping scrollability.
+   WebKit (Chrome/Safari/Edge): remove the scrollbar track.
+   Firefox: scrollbar-width: none. IE/Edge legacy: -ms-overflow-style: none.
+   Opt a specific element out with the .scrollbar-none utility class. */
 ::-webkit-scrollbar {
-    display: none;
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
   /* Horizontal rule: use flat hairline, no gradients per B4 */
@@ -210,6 +249,21 @@
     @apply bg-background text-foreground font-sans;
     font-size: 1rem;
     line-height: 1.625;
+  }
+
+  /* ─── Global Reduced Motion ───────────────────────────────── */
+  /* Standard global reset: kills motion (animations, transitions, smooth
+     scroll) for users who prefer reduced motion, keeping opacity/color
+     transitions that aid comprehension. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
