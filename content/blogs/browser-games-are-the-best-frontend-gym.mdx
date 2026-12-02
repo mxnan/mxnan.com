@@ -1,0 +1,59 @@
+---
+title: "A Browser Game at 30fps Does Not Forgive You"
+description: "Why Three.js games are a harder frontend client than any landing page — frame budgets, draw calls, and the fix that got me back to 60."
+date: "2026-12-02"
+status: "draft"
+tags: ["threejs", "performance", "frontend", "games"]
+---
+
+{/* FRAMEWORK — performance log. Numbers in every section. Show the broken version, the measurement, the fix, the before/after. Include a demo or GIF if one exists. */}
+
+A CRUD app forgives you. A browser game at 30fps does not.
+
+[FILL: name the game and what it is in one sentence. Link the demo if it's live.]
+
+## Why a game is a harder client than a landing page
+
+[FILL: one paragraph. A landing page can ship at 45fps and nobody files a bug. A game feels broken. Input latency, frame pacing, and visual density all hit at once.]
+
+## The budget
+
+At 60fps you have 16.6ms per frame. Everything shares it: physics, input, render, and whatever the browser decides to do that frame.
+
+[FILL: your actual budget breakdown, if you measured one — or cut this section and go straight to what broke.]
+
+## What broke first
+
+[FILL: the symptom. Stutter? Fans spinning? Mobile crash? Name the device and the scene where it happened.]
+
+```text
+[FILL: the measurement. Frame time, draw calls, triangle count, texture memory — whatever you actually looked at. Paste a real number.]
+```
+
+## The fix
+
+[FILL: the main optimization, with the why. Instancing? Texture atlas? Frustum culling? Lower pixel ratio? Geometry merge?]
+
+```ts
+[FILL: the 10–20 lines that carry the fix. Trim the rest.]
+```
+
+[FILL: the second fix, if there was one. Keep it short.]
+
+## Before and after
+
+- Frame time: [FILL] ms → [FILL] ms
+- Draw calls: [FILL] → [FILL]
+- Device tested: [FILL]
+- What it feels like now: [FILL: one concrete detail, e.g. "the camera pan stops smearing on a 2020 MacBook Air"]
+
+## What I'd do differently
+
+- [FILL: a decision you'd change — asset pipeline, scene structure, testing on real devices earlier]
+- [FILL: something that looked like a perf problem but wasn't]
+
+## Close
+
+[FILL: the lesson that transfers to normal frontend work. Something like: measure before you optimize, and measure on the device your user actually holds.]
+
+{/* CLOSE: end on the number or the fix. No "games are fun" ending. */}

@@ -1,0 +1,64 @@
+---
+title: "One App, Every AI Provider"
+description: "Every model provider claims to be OpenAI-compatible. Here's the adapter layer that survived, and everything that broke before it did."
+date: "2026-12-02"
+status: "draft"
+tags: ["ai", "typescript", "architecture", "api"]
+---
+
+{/* FRAMEWORK — technical teardown. Show the naive version first, then the adapter, then what broke in production. Code blocks should be trimmed to the lines that carry the lesson. */}
+
+Every model provider claims to be OpenAI-compatible. Then you ship, and the edge cases eat you.
+
+At [FILL: startup name or "an AI startup"], I built an app that ran multiple providers from one interface. One prompt, one set of settings, any model behind it.
+
+## The brief
+
+[FILL: what the product was for, in two sentences. Who used it, what did they expect to do?]
+
+The naive plan was simple: one request shape, swap the base URL, done.
+
+It was not done.
+
+## The naive version
+
+```ts
+[FILL: the first implementation — probably a single fetch with a provider switch. Show the 5–10 lines that looked fine.]
+```
+
+[FILL: name the first thing that broke. Be specific: a field name, a response shape, a streaming format. Quote the error if you still have it.]
+
+## The adapter layer
+
+[FILL: describe the boundary you introduced. One interface in, provider-specific mapping out. Why this beat conditional branches everywhere.]
+
+```ts
+[FILL: the core types — message shape, request options, normalized response. Keep it minimal.]
+```
+
+```ts
+[FILL: one concrete adapter — the provider with the weirdest API. This is the money snippet.]
+```
+
+[FILL: how you handled streaming. This is usually where "compatible" falls apart — delta formats, tool calls, finish reasons.]
+
+## What broke in production
+
+- [FILL: failure #1 — auth or rate-limit shape, with the symptom]
+- [FILL: failure #2 — token limits or context window mismatch]
+- [FILL: failure #3 — tool calling / JSON mode / vision, whichever bit you]
+- [FILL: failure #4 — model deprecation or silent behavior change]
+
+[FILL: one paragraph on the worst one. What did the user see? How did you find it?]
+
+## What I'd do differently
+
+- [FILL: a decision you'd defend under questioning — e.g. normalize at the edge, keep provider escape hatches, version the adapter]
+- [FILL: something you over-engineered and would cut]
+- [FILL: a test or contract you'd add earlier]
+
+## Close
+
+[FILL: the rule. Something like: abstract the shape, never the behavior — or the opposite, if that's what you learned.]
+
+{/* CLOSE: land on the lesson, not a summary of the sections. */}

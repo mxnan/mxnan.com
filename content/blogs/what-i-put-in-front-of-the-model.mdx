@@ -1,0 +1,71 @@
+---
+title: "What I Put in Front of the Model"
+description: "The prompt isn't the skill. The context is. A practical system for what to include, what to leave out, and how to verify the output."
+date: "2026-12-02"
+status: "draft"
+tags: ["ai", "context-engineering", "prompting", "workflow"]
+---
+
+{/* FRAMEWORK — field guide. Numbered principles, each with a real example. No philosophy without a concrete case. */}
+
+The prompt isn't the skill. The context is.
+
+Anyone can open ChatGPT. The difference is knowing what the model needs to see before it writes a line: the constraints, the stack, the edge cases, the one detail that changes everything.
+
+## The failure mode
+
+[FILL: describe the bad-prompt outcome with a real example. What did the model produce? Why was it useless — generic, wrong stack, ignored a constraint?]
+
+Give it too little and you get slop. Give it too much and it drowns. I've made both mistakes enough times to know the difference.
+
+## The five things I include
+
+{/* Keep each principle to 2–3 sentences plus one concrete example. Delete any principle you can't back with a real case. */}
+
+### 1. The constraint, not just the feature
+
+[FILL: example — "make a pricing page" vs the version with the real constraint (mobile-first, one plan, existing design tokens). Show the difference in output.]
+
+### 2. The stack, with versions
+
+[FILL: example — what happens when you leave out Next.js version, Tailwind version, or the state library. Name a real mismatch you hit.]
+
+### 3. The edge case that always bites
+
+[FILL: the detail that changes the implementation — empty states, long text, slow network, RTL, auth. One real one.]
+
+### 4. What NOT to touch
+
+[FILL: boundaries. Files, patterns, dependencies the model should leave alone. Why this matters more as the codebase grows.]
+
+### 5. The definition of done
+
+[FILL: how you tell the model when to stop — tests passing, specific files changed, a screenshot to match.]
+
+## Bad prompt vs fixed prompt
+
+```text
+[FILL: the bad prompt, verbatim. Don't clean it up.]
+```
+
+```text
+[FILL: the fixed prompt. Same task, better context. Keep both under ~20 lines.]
+```
+
+[FILL: what changed in the output. Be specific — file count, correctness, whether you had to rewrite it.]
+
+## How I verify before it ships
+
+- [FILL: the check you always run — real browser, not the demo]
+- [FILL: the check that catches confident-wrong output]
+- [FILL: what you keep human — naming, architecture, anything a reviewer would question]
+
+## Where this fails
+
+[FILL: one honest limitation. A task where context engineering didn't save you, or where the model's judgment was the bottleneck.]
+
+## Close
+
+[FILL: one line. Something like: the model writes the code, you own the context. Make it land on a noun.]
+
+{/* CLOSE: no summary list. End on the rule the reader can repeat tomorrow. */}
