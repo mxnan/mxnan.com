@@ -64,7 +64,7 @@ const Pre: React.FC<PreProps> = ({ children, className, ...props }) => {
         setCopied(true);
         const firstLine = getFirstLine(children);
         toast.success(`Copied ✔ . ${firstLine} `);
-    }, []);
+    }, [children]);
 
     return (
         <div className="group relative w-full">
@@ -72,7 +72,7 @@ const Pre: React.FC<PreProps> = ({ children, className, ...props }) => {
                 className={cn(
                     "mb-4 mt-4 overflow-x-auto text-xs rounded-lg sm:rounded-xl border",
                     "bg-muted/40 backdrop-blur-sm py-3 sm:py-4 px-3 sm:px-4",
-                    "transition-colors duration-300",
+                    "transition-colors duration-[var(--duration-modal)]",
                     className
                 )}
                 {...props}
@@ -87,7 +87,7 @@ const Pre: React.FC<PreProps> = ({ children, className, ...props }) => {
                 className={cn(
                     "absolute top-2 sm:top-3 right-2 sm:right-3 flex items-center justify-center",
                     "h-8 w-8 sm:h-9 sm:w-9 rounded-md sm:rounded-lg border bg-background/70 backdrop-blur",
-                    "transition-all duration-200 ease-out",
+                    "transition-[transform,background-color] duration-[var(--duration-base)] ease-out",
                     "hover:scale-105 active:scale-95 hover:bg-muted",
                     "focus:outline-none focus:ring-2 focus:ring-ring"
                 )}
@@ -95,13 +95,13 @@ const Pre: React.FC<PreProps> = ({ children, className, ...props }) => {
                 <span className="relative flex items-center justify-center">
                     <Copy
                         className={cn(
-                            "h-3.5 w-3.5 sm:h-4 sm:w-4 absolute transition-all duration-200",
+                            "h-3.5 w-3.5 sm:h-4 sm:w-4 absolute transition-[opacity,transform] duration-[var(--duration-base)]",
                             copied ? "opacity-0 scale-75" : "opacity-100 scale-100"
                         )}
                     />
                     <Check
                         className={cn(
-                            "h-3.5 w-3.5 sm:h-4 sm:w-4 absolute transition-all duration-200",
+                            "h-3.5 w-3.5 sm:h-4 sm:w-4 absolute transition-[opacity,transform] duration-[var(--duration-base)]",
                             copied ? "opacity-100 scale-100" : "opacity-0 scale-75"
                         )}
                     />

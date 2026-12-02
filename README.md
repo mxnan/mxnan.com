@@ -1,658 +1,467 @@
-# mxnan.com — Portfolio v2
+# mxnan.vercel.app
 
-A rebuilt personal portfolio and interactive component library.
-Built with **Next.js 16 (App Router)**, **Velite**, **Tailwind CSS v4**, and **Shadcn UI**.
+A blog-first portfolio that sells one thing: **product design and front-end for early-stage teams**.
 
-**Status:**  [mxnan](https://mxnan.vercel.app/)
-**Old site:** https://mxnan.vercel.app/
+Not a component gallery. Not a résumé. A single page that answers "what do you do, who is it for, and how do I hire you" — plus a blog that proves the work.
 
----
-
-## Table of Contents
-
-- [Tech Stack](#tech-stack)
-- [Project Architecture](#project-architecture)
-- [Project Structure](#project-structure)
-- [Content Management (Velite)](#content-management-velite)
-- [Component Conventions](#component-conventions)
-- [Content Authoring Guide](#content-authoring-guide)
-- [Development Workflow](#development-workflow)
-- [Environment Variables](#environment-variables)
-- [Deployment](#deployment)
+**Live:** [mxnan.vercel.app](https://mxnan.vercel.app)  
+**Stack:** Next.js 16 · React 19 · TypeScript 5 · Tailwind CSS 4 · Velite · MDX
 
 ---
 
-## Tech Stack
+## Who this is for
 
-| Layer | Library | Version |
-|---|---|---|
-| Framework | Next.js (App Router) | 16.x |
-| Language | TypeScript | 5.x |
-| Styling | Tailwind CSS | 4.x |
-| UI Primitives | Shadcn UI / Radix UI | latest |
-| Animations | Framer Motion | 11.x |
-| Content | Velite (MDX) | 0.2.x |
-| Forms | React Hook Form + Zod | 7.x / 3.x |
-| Email | EmailJS Browser | 4.x |
-| Icons | Lucide React | latest |
-| Toasts | Sonner | latest |
-| Dark Mode | next-themes | latest |
-| Page Transitions | next-view-transitions | latest |
+- **Founders** who need a landing page, prototype, or product interface shipped in weeks, not quarters.
+- **Small product teams** that need design decisions and front-end code from the same person.
+- **Recruiters and peers** who want proof: case studies, technical write-ups, real tradeoffs.
+
+The site is optimized for one conversion: **a project brief sent through `/contact`**. Everything else supports that.
 
 ---
 
-## Project Architecture
+## What ships
 
-### High-Level Data Flow
+| Route | What it does | Indexed |
+| --- | --- | --- |
+| `/` | Positioning, services, process, testimonials, FAQ, primary CTA | Yes |
+| `/blogs` | Post index with descriptions, tags, dates, and covers | Yes |
+| `/blogs/[slug]` | MDX article, table of contents, syntax-highlighted code | Yes |
+| `/contact` | Project brief form and reply expectation | Yes |
+| `/privacy` | Privacy policy | No (placeholder copy) |
+| `/terms` | Terms of service | No (placeholder copy) |
+| `/sitemap.xml` | Generated from published posts only | — |
+| `/robots.txt` | Crawl rules plus sitemap location | — |
 
-```
-content/ (MDX files)
-    ↓  Velite build-time compilation
-.velite/ (typed JS + compiled MDX)
-    ↓  imported by pages/components
-App Router Pages (RSC by default)
-    ↓  interactive islands
-Client Components ("use client")
-    ↓
-Tailwind + Framer Motion → rendered UI
-```
-
-### Rendering Strategy
-
-| Route | Strategy | Reason |
-|---|---|---|
-| `/` | SSG | Static MDX-based hero |
-| `/blogs` | SSG | Pre-rendered at build |
-| `/blogs/[...slug]` | SSG via `generateStaticParams` | One page per MDX file |
-| `/components/[cat]/[slug]` | SSG via `generateStaticParams` | One page per component MDX |
-| `/contact` | SSG + client form | Static shell, dynamic EmailJS |
-| `/api/og` | Dynamic (Edge) | Per-request OG image generation |
-
-### Server vs Client Components
-
-- **Server Components (default):** All pages, layouts, static content wrappers.
-- **Client Components (`"use client"`):** Theme toggle, mobile nav, contact form, Framer Motion animations, any hook using `useState`/`useEffect`.
-- **Dynamic Imports:** Heavy or animation-heavy client components are lazy-loaded with a `<BounceLoader />` fallback.
-
-```tsx
-// Pattern for heavy client components
-const HeavyComponent = dynamic(() => import("@/components/heavy"), {
-  ssr: false,
-  loading: () => <BounceLoader />,
-});
-```
+There is no standalone showcase section. Case studies are blog posts.
 
 ---
 
-## Project Structure
+## Stack
 
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Framework | Next.js 16 App Router | Static rendering, metadata API, image optimization |
+| UI | React 19 + TypeScript 5 | Server components by default |
+| Styling | Tailwind CSS 4 + shadcn/ui | Token-based themes, no CSS sprawl |
+| Content | Velite + MDX | Typed frontmatter, build-time compilation |
+| Syntax highlighting | rehype-pretty-code + Shiki | No runtime flash |
+| Motion | Motion + Lenis | Scroll and cursor effects, loaded client-side |
+| Themes | next-themes | System, light, dark |
+| Icons | lucide-react | Tree-shaken |
+| Notifications | sonner | Contact form feedback |
+
+---
+
+## Architecture
+
+```text
+content/blogs/*.mdx
+        │
+        ▼
+   Velite (velite.config.ts)
+        │
+        ▼
+   .velite/blogs.json
+        │
+        ▼
+   lib/content.ts  ──►  app/blogs/page.tsx
+        │                 app/blogs/[slug]/page.tsx
+        │                 app/sitemap.ts
+        ▼
+   components/mdx/mdx.tsx  ──►  rendered article
 ```
-.
-├── app/
-│   ├── layout.tsx                  # Root layout: metadata, providers, header, footer
-│   ├── page.tsx                    # Home (loads home.mdx via Velite)
-│   ├── globals.css                 # CSS variables + global resets
-│   ├── providers.tsx               # ThemeProvider (client boundary)
-│   ├── (pages)/
-│   │   ├── blogs/
-│   │   │   ├── page.tsx            # Blog listing (sorted, filtered)
-│   │   │   └── [...slug]/page.tsx  # Dynamic blog post pages
-│   │   ├── components/
-│   │   │   ├── layout.tsx          # Sidebar layout for component section
-│   │   │   ├── page.tsx            # Category overview
-│   │   │   └── [category]/[slug]/page.tsx
-│   │   ├── contact/page.tsx
-│   │   └── demo/page.tsx
-│   └── api/
-│       └── og/route.tsx            # Dynamic OG image (next/og)
-│
-├── components/
-│   ├── mdx/                        # MDX rendering primitives
-│   │   ├── mdx-components.tsx      # HTML tag → component map
-│   │   ├── component-preview.tsx   # Live component previews
-│   │   ├── pre-with-copy.tsx       # Code block + copy button
-│   │   ├── toc.tsx                 # Auto-generated table of contents
-│   │   └── ...
-│   ├── navigation/                 # Header, footer, mobile nav, sidebar
-│   ├── ui/                         # Shadcn UI primitives
-│   └── ...                         # Feature components
-│
-├── content/
-│   ├── blogs/                      # Blog MDX files
-│   └── components/                 # Component docs MDX files
-│       ├── home.mdx                # Home page content
-│       ├── playground/
-│       ├── blocks/
-│       ├── buttons/
-│       ├── loaders/
-│       └── text/
-│
-├── hooks/
-│   ├── use-mounted.ts
-│   └── use-dimension.ts
-│
-├── lib/
-│   └── utils.ts                    # cn(), formatDate(), sortBlogs()
-│
-├── config/
-│   └── site.ts                     # Site metadata, nav links, sidebar config
-│
-├── showcase/                       # Standalone demo components
-│
-├── public/
-│   └── static/                     # Velite-generated image assets
-│
-├── velite.config.ts
-├── next.config.mjs
-├── tailwind.config.ts
-├── tsconfig.json
-└── CLAUDE.md                       # AI agent skill file (read this first)
+
+Velite is the single source of truth for content. Do not read MDX files at runtime.
+
+### Project structure
+
+```text
+app/
+  (static)/
+    contact/page.tsx          Contact page + metadata
+    privacy/page.tsx          Noindex placeholder
+    terms/page.tsx            Noindex placeholder
+  blogs/
+    [slug]/page.tsx           Article page, metadata, JSON-LD
+    layout.tsx                Blog shell
+    page.tsx                  Post index + Blog schema
+  layout.tsx                  Root metadata, fonts, providers, site JSON-LD
+  page.tsx                    Marketing homepage
+  providers.tsx               Theme, cursor, Lenis
+  robots.ts                   robots.txt
+  sitemap.ts                  sitemap.xml
+  not-found.tsx               404
+  globals.css                 Theme tokens
+
+components/
+  mdx/                        Shared MDX renderer and primitives
+    mdx-ui/                   Image, link, code block, figure card
+    toc/                      Table of contents
+  nav/                        Header and footer
+  seo/json-ld.tsx             JSON-LD script renderer
+  site-assets/                Contact form, cursor, progress ring, Lenis
+  ui/                         shadcn primitives (do not edit directly)
+
+config/navigation.ts          Header nav
+content/blogs/                Published and draft MDX
+lib/
+  content.ts                  Post queries and sorting
+  seo.ts                      Schema.org builders
+  site.ts                     Site constants and canonical URL
+  utils.ts                    cn()
+public/
+  og/default.jpg              Default social card
+  blogs/                      Post images
+velite.config.ts              Content schema and MDX pipeline
+next.config.ts                Images, headers, package optimization
 ```
 
 ---
 
-## Content Management (Velite)
+## How content works
 
-Velite compiles MDX files in `content/` into typed JS at build time, outputting to `.velite/`.
-
-### Collections
-
-#### Blogs (`content/blogs/*.mdx`)
-
-```mdx
----
-title: My Post Title           # required, max 99 chars
-description: Short summary     # optional, max 199 chars
-date: 2025-01-15               # required, ISO date
-status: published              # "published" | "draft"
-tags: [nextjs, animation]      # optional
-image: /static/cover.png       # optional OG cover
----
-
-Your MDX content here.
-```
-
-#### Components (`content/components/[category]/[slug].mdx`)
-
-```mdx
----
-title: Hover Reveal Button     # required, max 50 chars
-description: Brief description # required, max 200 chars
-tags: [button, animation]      # optional
----
-
-## Overview
-
-<ComponentPreview componentName="HoverReveal" />
-```
-
-### Category Slugs
-
-| Folder | Route |
-|---|---|
-| `content/components/playground/` | `/components/playground/[slug]` |
-| `content/components/blocks/` | `/components/blocks/[slug]` |
-| `content/components/buttons/` | `/components/buttons/[slug]` |
-| `content/components/loaders/` | `/components/loaders/[slug]` |
-| `content/components/text/` | `/components/text/[slug]` |
-
-### Importing Content
-
-```tsx
-import { blogs, components } from "#site/content";
-
-// All published blogs, newest first
-const published = blogs
-  .filter((b) => b.status === "published")
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-// Single component by slug
-const item = components.find((c) => c.slugAsParams === "buttons/hover-reveal");
-```
-
-### Rehype Plugin Pipeline
-
-```
-MDX source
-  → rehype-slug          (adds id="" to all headings)
-  → rehype-pretty-code   (syntax highlighting, theme: vitesse-black)
-  → rehype-autolink-headings (wraps headings in anchor tags)
-```
-
----
-
-## Component Conventions
-
-### File Naming
-
-| Type | Convention | Example |
-|---|---|---|
-| Page | `page.tsx` | `app/(pages)/blogs/page.tsx` |
-| Layout | `layout.tsx` | `app/(pages)/components/layout.tsx` |
-| Component | `kebab-case.tsx` | `components/blog-card.tsx` |
-| Hook | `use-kebab-case.ts` | `hooks/use-mounted.ts` |
-| Util | `kebab-case.ts` | `lib/utils.ts` |
-| MDX content | `kebab-case.mdx` | `content/blogs/my-post.mdx` |
-
-### "use client" Directive Rules
-
-Add `"use client"` **only** when the component uses:
-- `useState`, `useEffect`, `useRef`, or any React hook with side effects
-- Browser APIs (`window`, `document`, `localStorage`)
-- Event listeners or form handlers
-- Framer Motion (unless using RSC-compatible APIs)
-- `next-themes` (`useTheme`)
-
-Do **not** add `"use client"` to:
-- Layout wrappers that only pass children
-- Components that only render static JSX
-- Server-side data fetching components
-
-### Styling Conventions
-
-```tsx
-// Always use cn() for conditional classes
-import { cn } from "@/lib/utils";
-
-<div className={cn(
-  "base-classes here",
-  isActive && "active-class",
-  className  // always accept and forward className prop
-)} />
-```
-
-- Use **CSS variables** for all theme-sensitive values (colors, backgrounds).
-- Prefer **Tailwind utilities** over inline styles.
-- Use `tailwind-merge` (via `cn()`) to safely compose class strings.
-
-### Component Structure Template
-
-```tsx
-// components/feature-name.tsx
-import { cn } from "@/lib/utils";
-
-interface FeatureNameProps {
-  className?: string;
-  // ... other props
-}
-
-export function FeatureName({ className, ...props }: FeatureNameProps) {
-  return (
-    <div className={cn("default-styles", className)}>
-      {/* content */}
-    </div>
-  );
-}
-```
-
-### Animation Pattern (Framer Motion)
-
-```tsx
-"use client";
-import { motion } from "framer-motion";
-
-// Prefer variants over inline initial/animate for reusability
-const variants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-};
-
-<motion.div variants={variants} initial="hidden" animate="visible">
-  content
-</motion.div>
-```
-
----
-
-## Content Authoring Guide
-
-### Writing a New Blog Post
-
-1. Create `content/blogs/my-post-slug.mdx`
-2. Add required frontmatter (title, date, status)
-3. Write MDX content — standard Markdown + JSX components
-4. Set `status: published` when ready
-5. Velite auto-detects on next build / dev restart
-
-Available MDX components in blog posts:
-
-| Component | Usage |
-|---|---|
-| `<Callout>` | Info / warning callout boxes |
-| `<CollapsibleCodeblock>` | Expandable code sections |
-| `<VideoFromSrc src="..." />` | Inline video embed |
-| Code fences | Auto-highlighted via rehype-pretty-code |
-
-### Writing a New Component Doc
-
-1. Create `content/components/[category]/component-name.mdx`
-2. Add frontmatter (title, description, tags)
-3. Add `<ComponentPreview category="category" item="item" />` to show live preview
-4. Register component in `components/mdx/component-preview.tsx`
-5. Export component from `showcase/demo/index.ts`
-6. Add entry to sidebar config in `config/site.ts` (if needed)
-
-### Adding a Showcase Component (React 19 Safe Method)
-
-This project uses a **module-level component registry** to safely load interactive components without violating React 19's strict rendering rules.
-
-#### Step 1: Create the Showcase Component
-
-Create your component in `showcase/demo/[category]/component-name.tsx`:
-
-```tsx
-// showcase/demo/buttons/my-button.tsx
-"use client";
-
-import React from "react";
-import { cn } from "@/lib/utils";
-
-export function MyButton() {
-  return (
-    <button className={cn(
-      "px-4 py-2 rounded-lg font-semibold",
-      "bg-primary text-primary-foreground",
-      "hover:bg-primary/90 transition-colors"
-    )}>
-      My Button
-    </button>
-  );
-}
-```
-
-**Important:**
-- Always add `"use client"` (if using React hooks or browser APIs)
-- Export as a named export (not default)
-- Component should be self-contained and displayable in a box
-
-#### Step 2: Export from `showcase/demo/index.ts`
-
-Add your component to the central export file:
-
-```ts
-// showcase/demo/index.ts
-
-// ─── Buttons ────────────────────────────────────────────────────────────────
-export { GithubStarButton } from "./buttons/github-star";
-export { MagnetButton } from "./buttons/magnet";
-export { MyButton } from "./buttons/my-button";  // ← ADD HERE
-```
-
-**Why this export matters:**
-- Centralizes all showcase components
-- Enables TypeScript autocomplete
-- Makes dynamic imports possible
-- Helps with code organization
-
-#### Step 3: Register in Component Registry
-
-Add your component to `components/mdx/component-preview.tsx` in the `createComponentRegistry()` function:
-
-```tsx
-// components/mdx/component-preview.tsx
-
-function createComponentRegistry(): Record<string, React.ComponentType<never>> {
-  return {
-    // ─── Buttons ────────────────────────────────────────────────────
-    "buttons/github-star": dynamic(...),
-    "buttons/magnet": dynamic(...),
-    
-    // ADD YOUR COMPONENT HERE:
-    "buttons/my-button": dynamic(
-      () =>
-        import("@/showcase/demo").then((mod) => ({
-          default: mod.MyButton,
-        })),
-      {
-        ssr: false,
-        loading: LoadingFallback,
-      }
-    ),
-    // ─── Add more as needed ──────────────────────────────────────────
-  };
-}
-```
-
-**Registry Entry Breakdown:**
-- `"category/item"` key: Used by `<ComponentPreview>` to find your component
-- `dynamic()`: Lazy-loads component bundle (only when `<ComponentPreview>` renders)
-- `ssr: false`: Client-only rendering (recommended for interactive components)
-- `loading: LoadingFallback`: Shows spinner while component loads
-
-#### Step 4: Use in MDX
-
-Create or edit a component showcase MDX file:
-
-```mdx
-# My Button Component
-
-A modern button component with smooth interactions.
-
-<ComponentPreview category="buttons" item="my-button" />
-
-## Features
-
-- Clean design
-- Smooth hover transitions
-- Accessible
-
-## Usage
-
-\`\`\`tsx
-import { MyButton } from "@/showcase/demo/buttons/my-button";
-
-export function Demo() {
-  return <MyButton />;
-}
-\`\`\`
-```
-
-**ComponentPreview Props:**
-- `category`: Folder under `showcase/demo/` (e.g., "buttons", "loaders")
-- `item`: Component slug, maps to file name without .tsx (e.g., "my-button")
-- `className` (optional): Tailwind classes to size the preview box
-
-```mdx
-<!-- With custom sizing -->
-<ComponentPreview 
-  category="buttons" 
-  item="my-button" 
-  className="h-72 w-full flex items-center justify-center"
-/>
-```
-
-#### Step 5: Add to Sidebar Navigation (Optional)
-
-If you want the component to appear in the sidebar, edit `config/site.ts`:
-
-```ts
-// config/site.ts
-export const componentSidebarLinks = [
-  {
-    category: "buttons",
-    items: [
-      { title: "Github Star", href: "/components/buttons/github-star" },
-      { title: "Magnet", href: "/components/buttons/magnet" },
-      { title: "My Button", href: "/components/buttons/my-button" }, // ← ADD HERE
-    ],
-  },
-  // ... other categories
-];
-```
-
----
-
-## React 19 Compliance & Component Architecture
-
-This project uses a **React 19-safe component registry pattern** to avoid "Cannot create components during render" errors.
-
-### Why This Matters
-
-In React 19, creating React components during render is forbidden:
-
-```tsx
-// ❌ FORBIDDEN - Creates component during render
-function MyComponent() {
-  const DynamicComponent = dynamic(() => import("./Foo")); // ERROR!
-  return <DynamicComponent />;
-}
-
-// ❌ FORBIDDEN - Even with useMemo!
-function MyComponent() {
-  const DynamicComponent = useMemo(
-    () => dynamic(() => import("./Foo")),
-    []
-  ); // ERROR!
-  return <DynamicComponent />;
-}
-
-// ✅ ALLOWED - Component creation at module scope
-const DynamicComponent = dynamic(() => import("./Foo"));
-
-function MyComponent() {
-  return <DynamicComponent />;
-}
-```
-
-### The Solution: Module-Level Registry
-
-This project uses a registry created at module import time:
-
-```tsx
-// components/mdx/component-preview.tsx
-
-// ✅ Called ONCE at module import, NOT during render
-function createComponentRegistry() {
-  return {
-    "buttons/github-star": dynamic(() => ...),
-    "buttons/my-button": dynamic(() => ...),
-  };
-}
-
-// ✅ Registry exists before ANY component renders
-const componentRegistry = createComponentRegistry();
-
-// ✅ ComponentPreview just looks up components, doesn't create them
-export function ComponentPreview({ category, item }: Props) {
-  const Component = componentRegistry[`${category}/${item}`];
-  return <Component />;
-}
-```
-
-**Same pattern in mdx.tsx for MDX code compilation:**
-
-```tsx
-// ✅ Caches compiled MDX functions to avoid new Function() on every render
-const mdxFunctionCache = new Map();
-const mdxComponentCache = new Map();
-
-function getMDXComponent(code: string) {
-  // Cache hit? Return immediately
-  if (mdxComponentCache.has(code)) {
-    return mdxComponentCache.get(code);
-  }
-  
-  // Compile once, cache forever
-  if (!mdxFunctionCache.has(code)) {
-    mdxFunctionCache.set(code, new Function(code));
-  }
-  
-  // Execute cached function, cache result
-  const component = mdxFunctionCache.get(code)({ ...runtime }).default;
-  mdxComponentCache.set(code, component);
-  
-  return component;
-}
-
-// ✅ Safe to call from useMemo because cache prevents re-creation
-export function MDXContent({ code }: Props) {
-  const Component = useMemo(() => getMDXComponent(code), [code]);
-  return <Component />;
-}
-```
-
-### Summary
-
-When adding showcase components:
-1. ✅ **Do** create components in `showcase/demo/[category]/`
-2. ✅ **Do** export from `showcase/demo/index.ts`
-3. ✅ **Do** add registry entry in `component-preview.tsx`
-4. ✅ **Do** use `<ComponentPreview category="..." item="..." />`
-5. ❌ **Don't** call `dynamic()` inside render functions
-6. ❌ **Don't** call `new Function()` during render
-7. ❌ **Don't** wrap `dynamic()` in `useMemo` as a workaround
-
----
-
-## Development Workflow
+### Pipeline
 
 ```bash
-# Install dependencies
-npm install
-
-# Start dev server (Velite watches content, Next.js HMR)
-npm run dev
-
-# Production build
-npm run build
-
-# Start production server
-npm start
-
-# Lint
-npm run lint
+content/blogs/*.mdx -> Velite -> .velite -> lib/content.ts -> app/blogs/*
 ```
 
-### Adding a Shadcn Component
+`pnpm build` runs `velite` before `next build`. If the schema and the MDX frontmatter disagree, the build fails. That is the point.
+
+### Frontmatter
+
+```mdx
+---
+title: My Post
+description: One sentence that earns the click.
+date: 2026-11-09
+updatedAt: 2026-11-12
+status: published
+featured: false
+tags: [nextjs, mdx]
+image: /blogs/my-post/cover.png
+---
+```
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `title` | string, max 99 | Yes | Becomes the page title and H1 |
+| `description` | string, max 199 | No | Meta description and index card |
+| `date` | ISO date | Yes | Sort order and `datePublished` |
+| `updatedAt` | ISO date | No | Shows freshness in schema |
+| `status` | `published` or `draft` | No | Defaults to `draft` |
+| `featured` | boolean | No | Available via `getFeaturedPosts()` |
+| `tags` | string[] | No | Cards, keywords, article section |
+| `image` | string | No | Local `/...` or `images.unsplash.com` URL |
+
+Only `status: "published"` posts are listed, routed, and sitemapped. Drafts 404 in production.
+
+### MDX components
+
+Global components are wired in `components/mdx/mdx.tsx`:
+
+- `Image` / `img` → optimized image with caption support
+- `FigCard` → captioned figure block
+- `CollapsibleCodeBlock` → expandable code
+- `Button` → shadcn button
+- `Steps` / `Step` → numbered walkthrough
+- Custom `a`, headings, lists, tables, and code styling
+
+Article-only demos should live in `components/articles/[slug]/` and be imported explicitly inside that MDX file. Keep shared primitives in `components/mdx/`.
+
+### Images
+
+- Local post images go in `public/blogs/<post-slug>/`.
+- Remote images are allowed only from `images.unsplash.com` (see `next.config.ts`).
+- Next.js serves AVIF/WebP and caches `/static/*` for a year.
+
+---
+
+## SEO: what is already wired
+
+This is the part that actually moves search results. Every item below is implemented.
+
+### 1. Metadata and canonical URLs
+
+`app/layout.tsx` sets:
+
+- `metadataBase` from `lib/site.ts`
+- Title template: `%s | mxnan`
+- Default title: `mxnan — Freelance Product Design & Front-End`
+- Description, keywords, author, creator, publisher
+- Open Graph and Twitter card defaults
+- Googlebot directives with large image previews
+
+Each route sets its own `alternates.canonical`, so `/`, `/blogs`, `/blogs/[slug]`, `/contact`, `/privacy`, and `/terms` cannot compete with each other as duplicates.
+
+### 2. Sitemap
+
+`app/sitemap.ts` generates `/sitemap.xml` at build time.
+
+- Includes the homepage, blog index, contact page, and every published post.
+- Uses `updatedAt ?? date` as `lastModified`.
+- Excludes noindexed legal pages.
+
+### 3. Robots
+
+`app/robots.ts` generates `/robots.txt`.
+
+- Allows all crawlers.
+- Blocks `/api/`.
+- Points to the sitemap and canonical host.
+
+### 4. Structured data (JSON-LD)
+
+Built in `lib/seo.ts`, rendered by `components/seo/json-ld.tsx`.
+
+| Page | Schema |
+| --- | --- |
+| All pages | `WebSite`, `ProfessionalService` |
+| `/blogs` | `Blog` with `BlogPosting` list |
+| `/blogs/[slug]` | `BlogPosting`, `BreadcrumbList` |
+| Sitewide | `Person` as founder/author/publisher |
+
+This gives Google explicit entities for the site, the service, the author, and each article. Rich results become possible; they are never guaranteed.
+
+### 5. Social cards
+
+- Default: `public/og/default.jpg` at 1200×630.
+- Posts override with their own `image`.
+- `summary_large_image` is set for X/Twitter.
+- `openGraph.type` is `article` on posts, with publish and modified times.
+
+### 6. Semantic HTML
+
+- One `H1` per page.
+- Homepage sections use `H2`, not skipped `H3`s.
+- Articles render inside `<article>`.
+- Breadcrumbs describe Home → Blog → Post.
+- Header and footer navigation are labeled.
+- Skip link for keyboard users.
+
+### 7. Performance and crawl hygiene
+
+- Server components by default; client JS only where needed.
+- AVIF/WebP images with explicit dimensions.
+- Immutable caching on `/static/*`.
+- `poweredByHeader: false`.
+- 404 page for missing routes.
+- Thin legal pages are `noindex, follow`.
+
+---
+
+## SEO: the launch checklist
+
+Code alone will not rank the site. Do these once, in order.
+
+### 1. Set the production URL
 
 ```bash
-npx shadcn@latest add button
-npx shadcn@latest add dialog
+# .env.local (development)
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+
+# Production
+NEXT_PUBLIC_APP_URL="https://mxnan.vercel.app"
 ```
 
-Components land in `components/ui/` — do not edit them directly; wrap or extend instead.
+Canonicals, sitemap URLs, robots, and JSON-LD all read from this value. If it is missing, the fallback is `https://mxnan.vercel.app`; if it is wrong, every canonical is wrong.
+
+### 2. Verify with Google Search Console
+
+1. Add `mxnan.vercel.app` as a Domain property.
+2. Verify via DNS.
+3. Set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` if you prefer the meta tag method.
+4. Submit `https://mxnan.vercel.app/sitemap.xml`.
+5. Request indexing for `/`, `/blogs`, and the strongest case study.
+
+Do the same in Bing Webmaster Tools.
+
+### 3. Pick one hostname
+
+Redirect `www` to non-`www` or the reverse. Never serve both. Canonicals already point to one origin, but a redirect removes ambiguity.
+
+### 4. Replace the default social card
+
+`/og/default.jpg` should be a branded image with your name and offer. Every share depends on it. Add per-post covers for case studies.
+
+### 5. Fix the contact form before driving traffic
+
+The current form in `components/site-assets/contact-form.tsx` simulates a request with `setTimeout`. It does not send anything. Wire it to a real endpoint, email service, or form provider before you market the site. A portfolio with a dead CTA wastes every click.
+
+### 6. Replace placeholders
+
+- Client testimonials on the homepage are placeholder names and quotes. Use real ones or remove the section.
+- Privacy and Terms are placeholders. Replace them, then remove `robots: { index: false }` if you want them indexed.
+- Add real project links and outcomes to case studies.
+
+### 7. Add analytics and conversion tracking
+
+Track inquiries, not pageviews. At minimum:
+
+- Contact form submissions
+- CTA clicks (`Contact me`)
+- Blog post → contact page navigation
+
+Vercel Analytics, Plausible, or GA4 all work. Pick one and keep it lightweight.
+
+### 8. Earn links
+
+Search engines need reasons to trust the domain:
+
+- Link the site from GitHub, LinkedIn, X, and any client project pages.
+- Publish case studies that clients will share.
+- Cross-post technical posts to dev.to or Hashnode with a canonical back to `mxnan.vercel.app`.
+- Answer questions where your posts are the actual answer.
+
+### 9. Audit Core Web Vitals
+
+Run Lighthouse on `/` and one post. Watch:
+
+- LCP: hero image and font loading.
+- CLS: fixed image dimensions and font swap.
+- INP: cursor, Lenis, and motion effects.
+
+The cursor and scroll effects are brand. Keep them, but measure them on a mid-range phone.
 
 ---
 
-## Environment Variables
+## Content and keyword strategy
 
-Create `.env.local` at root:
+The site has two content jobs. Treat them differently.
 
-```env
-# EmailJS (contact form)
-NEXT_PUBLIC_EMAILJS_SERVICE_ID=your_service_id
-NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=your_template_id
-NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=your_public_key
-```
+### Job 1: Sell the service
 
-All vars prefixed `NEXT_PUBLIC_` are exposed to the browser — do not store secrets here.
+Target intent:
+
+- freelance product designer
+- freelance front-end developer
+- Next.js developer for hire
+- landing page design for startups
+- product design for early-stage teams
+
+Pages that serve this: `/`, `/contact`, and case studies.
+
+### Job 2: Prove technical depth
+
+Target intent:
+
+- Next.js MDX blog
+- rehype-pretty-code examples
+- React cursor interaction
+- Tailwind design tokens
+
+These posts attract peers and links. They rarely bring clients directly. That is fine. They make the case studies credible.
+
+### Rules that keep posts rankable
+
+- One target query per post. Put it in the title, description, first 100 words, and one `H2`.
+- Titles under 60 characters. Descriptions 140–160.
+- Every case study includes a number: latency, conversion, load time, revenue, time saved.
+- Link from every post to one relevant next step: another post or `/contact`.
+- Publish one real case study per project. Do not pad the blog with tutorials you have not used.
+- Update old posts when the stack changes. Set `updatedAt`.
+
+### Page copy rules
+
+- Lead with the result, not the process.
+- Name the tech, the constraint, and the tradeoff.
+- Cut the adjective. Keep the number.
+- One CTA per screen. It is always "send a brief."
 
 ---
 
-## Deployment
+## Local development
 
-### Vercel (primary)
-
-1. Push to GitHub
-2. Import project in Vercel dashboard
-3. Add environment variables in project settings
-4. Vercel runs `npm run build` (Velite → Next.js) on every push
-5. Automatic previews on PRs
-
-### Build Output Notes
-
-- `.velite/` is a **generated** directory — never commit it, add to `.gitignore`
-- `.next/` is a **generated** directory — never commit it
-- `public/static/` contains Velite-processed images — **do** commit this
-
-### Recommended `.gitignore` additions
-
+```bash
+pnpm install
+pnpm dev
 ```
-.velite/
-.next/
-.env.local
-```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Next.js dev server |
+| `pnpm build` | Velite build, then production build |
+| `pnpm start` | Serve the production build |
+| `pnpm lint` | ESLint |
+| `pnpm type-check` | TypeScript, no emit |
+| `pnpm velite` | Compile content only |
+| `pnpm velite:dev` | Watch content |
+| `pnpm clean` | Remove `.next`, `.velite`, cache |
+
+### Add a post
+
+1. Create `content/blogs/my-post.mdx`.
+2. Add frontmatter with `status: "published"`.
+3. Run `pnpm dev` and visit `/blogs/my-post`.
+4. Check the title, description, canonical, and social card.
+5. Run `pnpm build` before shipping.
+
+### Environment
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_APP_URL` | Production | Canonical origin for metadata, sitemap, robots |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Optional | Search Console meta verification |
+
+`.env.local` is not committed. Production values live in the host's dashboard.
 
 ---
 
-**Built with 💻 by mxnan**
+## Deploy
+
+The app is a standard Next.js build with no server database.
+
+```bash
+pnpm build
+pnpm start
+```
+
+**Vercel:** import the repo, set `NEXT_PUBLIC_APP_URL=https://mxnan.vercel.app`, build with `pnpm build`. Static pages and the blog are prerendered. No runtime content dependency.
+
+**Any Node host:** run `pnpm build`, then `pnpm start` behind a reverse proxy. Keep the Node version aligned with `package.json`.
+
+After the first deploy:
+
+1. Confirm `/robots.txt` and `/sitemap.xml` return 200.
+2. Confirm canonicals point to the production domain.
+3. Run the URL through the [Rich Results Test](https://search.google.com/test/rich-results).
+4. Submit the sitemap.
+
+---
+
+## Repo conventions
+
+- Server components are the default. Add `"use client"` only for browser APIs or state.
+- Use `cn()` from `lib/utils.ts` for conditional Tailwind classes.
+- Never edit `components/ui/` directly; wrap or compose instead.
+- Content lives in `content/blogs/`. Velite is the only content source.
+- Shared MDX primitives go in `components/mdx/`. Article-specific demos go in `components/articles/[slug]/`.
+- Keep public routes to: home, blog index, post, contact, privacy, terms.
+- Do not add a separate showcase route or component catalog.
+
+---
+
+## Known issues and roadmap
+
+| Priority | Issue | Fix |
+| --- | --- | --- |
+| Blocker | Contact form only simulates submission | Wire to an API route, Resend, or a form provider |
+| High | Testimonials are placeholders | Replace with real quotes or remove |
+| High | Privacy and Terms are placeholders | Write real copy, then decide on indexing |
+| Medium | Default OG image is generic | Add a branded 1200×630 card |
+| Medium | `readingTime` is referenced in the blog index but not computed by Velite | Add a reading-time field or remove the UI |
+| Medium | No RSS feed | Add `app/feed.xml/route.ts` for distribution |
+| Low | No `sameAs` social profiles in `Person` schema | Add GitHub, LinkedIn, X once confirmed |
+| Low | No analytics | Add one lightweight provider and track inquiries |
+
+---
+
+## License
+
+Private portfolio project. All rights reserved.
+
+**Work with me:** [mxnan.vercel.app/contact](https://mxnan.vercel.app/contact)

@@ -2,10 +2,17 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { durations } from "@/lib/motion/easings";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, TableOfContents } from "lucide-react";
-import type { TocEntry } from "./toc.server";
 import { useLenis } from "lenis/react";
+
+export interface TocEntry {
+  items?: TocEntry[];
+  url: string;
+  title: string;
+}
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -135,6 +142,8 @@ const TreeClient = React.memo(function TreeClient({
   activeItem,
   onLinkClick,
 }: TreeClientProps) {
+  const reducedMotion = useReducedMotion();
+
   if (!tree.length || level >= 3) return null;
 
   return (
@@ -150,7 +159,7 @@ const TreeClient = React.memo(function TreeClient({
                 onLinkClick(item.url);
               }}
               className={cn(
-                "inline-block relative text-xs sm:text-sm pl-2 sm:pl-3 transition-colors duration-300 ease-in-out truncate w-full",
+                "inline-block relative text-xs sm:text-sm pl-2 sm:pl-3 transition-colors duration-[var(--duration-modal)] ease-in-out truncate w-full",
                 isActive
                   ? "text-primary font-medium"
                   : "text-muted-foreground hover:text-primary",
@@ -158,17 +167,20 @@ const TreeClient = React.memo(function TreeClient({
               aria-current={isActive ? "location" : undefined}
             >
               <AnimatePresence mode="sync">
-                {isActive && (
-                  <motion.span
-                    key="indicator"
-                    layoutId="toc-active-indicator"
-                    className="absolute left-0 top-0 rounded-xl h-3 sm:h-4 w-1 bg-primary"
-                    initial={{ opacity: 0.3 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0.3 }}
-                    transition={{ type: "tween", duration: 0.3 }}
-                  />
-                )}
+                {isActive &&
+                  (reducedMotion ? (
+                    <span className="absolute left-0 top-0 rounded-xl h-3 sm:h-4 w-1 bg-primary" />
+                  ) : (
+                    <motion.span
+                      key="indicator"
+                      layoutId="toc-active-indicator"
+                      className="absolute left-0 top-0 rounded-xl h-3 sm:h-4 w-1 bg-primary"
+                      initial={{ opacity: 0.3 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0.3 }}
+                      transition={{ type: "tween", duration: durations.modal }}
+                    />
+                  ))}
               </AnimatePresence>
               {item.title}
             </a>
@@ -191,9 +203,7 @@ const TreeClient = React.memo(function TreeClient({
 
 interface TocClientProps {
   toc: TocEntry[];
-  price?: number;
   className?: string;
-  tripname?: string;
 }
 
 export function TableOfContentsClient({ toc, className }: TocClientProps) {

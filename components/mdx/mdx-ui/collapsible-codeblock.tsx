@@ -29,7 +29,7 @@ export function CollapsibleCodeBlock({
                 <CollapsibleContent
                     forceMount
                     className={cn(
-                        "overflow-hidden transition-all duration-300 ease-out",
+                        "overflow-hidden transition-[max-height] duration-[var(--duration-modal)] ease-out",
                         !isOpened && "max-h-56 sm:max-h-80"
                     )}
                 >
@@ -40,7 +40,7 @@ export function CollapsibleCodeBlock({
 
                 {/* Overlay gradient + button - only visible when collapsed */}
                 {!isOpened && (
-                    <div className="bg-gradient-to-t from-background via-background/80 to-transparent p-3 sm:p-4 flex items-center justify-center">
+                    <div className="bg-linear-to-t from-background via-background/80 to-transparent p-3 sm:p-4 flex items-center justify-center">
                         <CollapsibleTrigger asChild>
                             <Button variant="outline" size="default" className="text-xs hover:bg-muted-background font-semibold">
                                 {expandButtonTitle} <ListChevronsUpDown />

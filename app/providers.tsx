@@ -1,4 +1,5 @@
 "use client";
+import { MotionConfig } from "motion/react";
 import { Cursor } from "@/components/site-assets/effects/cursor";
 import { LenisProvider } from "@/components/site-assets/lenis-provider";
 import { ThemeProvider } from "next-themes";
@@ -12,8 +13,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableColorScheme
       disableTransitionOnChange
     >
-      <Cursor />
-      <LenisProvider>{children}</LenisProvider>
+      {/* Respect the OS Reduce Motion setting for Motion components app-wide.
+          (Framer/motion default is `reducedMotion: "never"` — verified in
+          framer-motion@12.43.0.) */}
+      <MotionConfig reducedMotion="user">
+        <Cursor />
+        <LenisProvider>{children}</LenisProvider>
+      </MotionConfig>
     </ThemeProvider>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef } from "react";
+import { durations, easings } from "@/lib/motion/easings";
 
 const RADIUS = 20;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -23,7 +24,9 @@ export function ProgressRing() {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const applyMotionPref = () => {
       reducedMotionRef.current = mq.matches;
-      circle.style.transition = mq.matches ? "none" : "stroke-dashoffset 200ms linear";
+      circle.style.transition = mq.matches
+        ? "none"
+        : `stroke-dashoffset ${durations.base}s ${easings.linear}`;
     };
     applyMotionPref();
     mq.addEventListener("change", applyMotionPref);
