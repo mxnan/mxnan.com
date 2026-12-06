@@ -16,7 +16,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       root
       options={{
         // `lerp` drives the smoothing; `duration`/`easing` are ignored when set.
-        lerp: 0.1,
+        lerp: 0.12,
         smoothWheel: true,
         autoRaf: true,
         allowNestedScroll: true,

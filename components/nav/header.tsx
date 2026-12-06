@@ -5,6 +5,7 @@ import ThemeToggle from "../theme-toggle";
 import { Button } from "../ui/button";
 import { HEADER_NAV } from "@/config/navigation";
 import { ProgressRing } from "../site-assets/effects/progress-ring";
+import { ContactDialog } from "./contact-dialog";
 
 export default function Header() {
   const pathname = usePathname();
@@ -25,26 +26,44 @@ export default function Header() {
 
             {/* Desktop nav items */}
             <div className="flex items-center gap-2 ml-2">
-              {HEADER_NAV.map(({ label, href, icon: Icon, ariaLabel }) => {
-                const isActive = pathname === href;
+              {HEADER_NAV.map(({ label, href, dialog, icon: Icon, ariaLabel }) => {
+                const isActive = href ? pathname === href : false;
+                const className =
+                  "transition-transform duration-[var(--duration-base)] ease-in-out transform-gpu hover:-translate-y-0.5 hover:scale-105 focus-visible:scale-105";
+
+                if (dialog === "contact") {
+                  return (
+                    <ContactDialog key={label}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title={label}
+                        aria-label={ariaLabel}
+                        className={className}
+                      >
+                        <Icon size={16} className="stroke-3" />
+                      </Button>
+                    </ContactDialog>
+                  );
+                }
+
                 return (
-                  <Link
+                  <Button
                     key={href}
-                    href={href}
-                    aria-current={isActive ? "page" : undefined}
-                    // data-cursor-magnetic
-                    // data-cursor="pointer"
+                    asChild
+                    variant={isActive ? "default" : "ghost"}
+                    size="icon"
+                    className={className}
                   >
-                    <Button
-                      variant={isActive ? "default" : "ghost"}
-                      size="icon"
+                    <Link
+                      href={href!}
                       title={label}
                       aria-label={ariaLabel}
-                      className="transition-transform duration-[var(--duration-base)] ease-in-out transform-gpu hover:-translate-y-0.5 hover:scale-105 focus-visible:scale-105"
+                      aria-current={isActive ? "page" : undefined}
                     >
                       <Icon size={16} className="stroke-3" />
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 );
               })}
             </div>

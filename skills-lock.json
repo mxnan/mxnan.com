@@ -1,10 +1,17 @@
 {
-  "version": 1,
   "skills": {
+    "nextjs-app-router-patterns": {
+      "commit": "e66c24f24d475dff3d34cc3042038b4003ced44e",
+      "computedHash": "39b84480d3a62355fd1199173dc70b97efe1daf6dbfae560cc7b85e127934a98",
+      "skillPath": "plugins/frontend-mobile-development/skills/nextjs-app-router-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
     "vercel-react-best-practices": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "ff602214356ac15c65aa8702aff5a2aedaf958d66d301e3279f1dfeaf18c94e9"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Anybody, Bebas_Neue, Fira_Code } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
@@ -22,16 +22,28 @@ const sans = Anybody({
   subsets: ["latin"],
 });
 
+// Only the body face is used site-wide. Heading/code faces are needed on
+// article pages only, so skip their preload on every route.
 const serif = Bebas_Neue({
   variable: "--font-serif",
   subsets: ["latin"],
   weight: "400",
+  preload: false,
 });
 
 const mono = Fira_Code({
   variable: "--font-mono",
   subsets: ["latin"],
+  preload: false,
 });
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a1a1a" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -117,12 +129,12 @@ export default function RootLayout({
             Skip to content
           </a>
 
-          <main id="content" className="relative w-full">
-            <Header />
-            <div className="relative w-full h-full mt-32">{children}</div>
-            <Footer />
-            <Toaster />
+          <Header />
+          <main id="content" className="relative mt-32 w-full">
+            {children}
           </main>
+          <Footer />
+          <Toaster />
         </Providers>
       </body>
     </html>

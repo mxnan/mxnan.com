@@ -18,6 +18,9 @@ interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Content is fully static; unknown slugs should 404 without a render pass.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slugAsParams }));
 }

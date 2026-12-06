@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useId } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { Field, TextAreaField, TextField } from "./form-controls";
 import { SubmitButton } from "./submit-button";
 import { useEmailJsForm } from "./use-emailjs-form";
@@ -11,7 +13,7 @@ const IMAGE_URL =
   "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=80";
 
 /** Layout 01 — image + fields inside one card. */
-export function ProjectBriefForm() {
+export function ProjectBriefForm({ className }: { className?: string }) {
   const id = useId();
   const { formRef, status, onSubmit } = useEmailJsForm();
 
@@ -19,7 +21,10 @@ export function ProjectBriefForm() {
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+      className={cn(
+        "overflow-hidden rounded-2xl border border-border bg-card shadow-sm",
+        className,
+      )}
     >
       <div className="grid md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="relative min-h-56 md:min-h-full">
@@ -33,7 +38,7 @@ export function ProjectBriefForm() {
           <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 text-white">
             <p className="text-xs font-medium tracking-widest text-white/70 uppercase">
-              01 / Project brief
+              Lets Talk
             </p>
             <h2 className="mt-2 text-xl font-semibold">Start with the details</h2>
             <p className="mt-1 text-sm text-white/80">Tell me what you want to build.</p>

@@ -38,17 +38,6 @@ export function getAllPosts(): Post[] {
     .toSorted(compareByDateDesc);
 }
 
-export function getFeaturedPosts(): Post[] {
-  return getAllPosts().filter((post) => post.featured === true);
-}
-
-export function getPostsByTag(tag: string): Post[] {
-  const normalizedTag = tag.trim().toLowerCase();
-  return getAllPosts().filter((post) =>
-    post.tags.some((entry) => entry.trim().toLowerCase() === normalizedTag),
-  );
-}
-
 export function getPostBySlug(slug: string): Post | null {
   const normalizedSlug = normalizeSlug(slug);
   const allPosts = getAllPosts();

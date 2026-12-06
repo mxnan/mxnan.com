@@ -47,13 +47,13 @@ export default function BlogPage() {
 
   if (posts.length === 0) {
     return (
-      <main className="flex flex-col gap-8">
+      <div className="flex flex-col gap-8">
         <JsonLd data={blogSchema(posts)} />
         <section className="space-y-4">
           <h1>Blog</h1>
           <p>No posts have been published yet. Please check back soon.</p>
         </section>
-      </main>
+      </div>
     );
   }
 
@@ -84,10 +84,11 @@ export default function BlogPage() {
                     </h2>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span>
-                        {new Date(post.date).toLocaleDateString(undefined, {
+                        {new Date(post.date).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "short",
                           day: "2-digit",
+                          timeZone: "UTC",
                         })}
                       </span>
                       {post.readingTime?.text && (

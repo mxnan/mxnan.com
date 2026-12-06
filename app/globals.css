@@ -310,3 +310,10 @@ html {
     cursor: none;
   }
 }
+
+/* Reduced-motion users keep the native cursor; the custom one stays hidden. */
+@media (prefers-reduced-motion: reduce) {
+  body {
+    cursor: auto;
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef } from "react";
+import { useLenis } from "lenis/react";
 import { durations, easings } from "@/lib/motion/easings";
 
 const RADIUS = 20;
@@ -8,6 +9,7 @@ const ICON_UP = "M6 9l6 6 6-6";
 const ICON_DOWN = "M6 15l6-6 6 6";
 
 export function ProgressRing() {
+  const lenis = useLenis();
   const circleRef = useRef<SVGCircleElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -66,8 +68,22 @@ export function ProgressRing() {
   }, []);
 
   function handleToggle() {
+    const top = isTopRef.current
+      ? document.documentElement.scrollHeight
+      : 0;
+
+    // Let Lenis own the scroll when it is active; otherwise fall back to the
+    // native implementation (e.g. reduced-motion users).
+    if (lenis) {
+      lenis.scrollTo(top, {
+        duration: reducedMotionRef.current ? 0 : 1,
+        immediate: reducedMotionRef.current,
+      });
+      return;
+    }
+
     window.scrollTo({
-      top: isTopRef.current ? document.documentElement.scrollHeight : 0,
+      top,
       behavior: reducedMotionRef.current ? "auto" : "smooth",
     });
   }
@@ -99,7 +115,7 @@ export function ProgressRing() {
         type="button"
         onClick={handleToggle}
         aria-label="Scroll to bottom"
-        className="fixed w-8 h-8 rounded-full text-on-primary flex items-center justify-center"
+        className="absolute inset-0 m-auto h-8 w-8 rounded-full text-on-primary flex items-center justify-center"
       >
         <svg
           width="16"

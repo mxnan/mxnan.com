@@ -25,52 +25,6 @@ import {
 
 // ─── Hooks ────────────────────────────────────────────────────────────────────
 
-// No subscription needed — this only tells React "are we past hydration yet".
-const emptySubscribe = () => () => {};
-
-/**
- * Returns false on the server / first client render, true after hydration.
- * Replaces the old `useEffect(() => setMounted(true))` pattern, which
- * synchronously calls setState inside an effect and forces an extra render.
- */
-function useMounted() {
-  return React.useSyncExternalStore(
-    emptySubscribe,
-    () => true, // client snapshot
-    () => false, // server snapshot
-  );
-}
-
-const LARGE_SCREEN_QUERY = "(min-width: 1024px)";
-
-function subscribeToLargeScreen(callback: () => void) {
-  const mql = window.matchMedia(LARGE_SCREEN_QUERY);
-  mql.addEventListener("change", callback);
-  return () => mql.removeEventListener("change", callback);
-}
-
-function getLargeScreenSnapshot() {
-  return window.matchMedia(LARGE_SCREEN_QUERY).matches;
-}
-
-function getLargeScreenServerSnapshot() {
-  return false;
-}
-
-/**
- * Subscribes directly to the matchMedia change event via useSyncExternalStore
- * instead of reading it once in an effect and calling setState. This avoids
- * the "setState synchronously within an effect" warning and keeps the value
- * correctly in sync with the external system (the media query).
- */
-function useIsLargeScreen() {
-  return React.useSyncExternalStore(
-    subscribeToLargeScreen,
-    getLargeScreenSnapshot,
-    getLargeScreenServerSnapshot,
-  );
-}
-
 function useActiveItem(itemIds: (string | undefined)[]) {
   const [activeId, setActiveId] = React.useState<string>("");
 
@@ -106,6 +60,7 @@ function useActiveItem(itemIds: (string | undefined)[]) {
 
 function useLenisScrollTo() {
   const lenis = useLenis();
+  const reducedMotion = useReducedMotion() ?? false;
 
   return React.useCallback(
     (href: string) => {
@@ -116,14 +71,18 @@ function useLenisScrollTo() {
       if (lenis) {
         lenis.scrollTo(target, {
           offset: -80,
-          duration: 1.2,
+          duration: reducedMotion ? 0 : 1.2,
+          immediate: reducedMotion,
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         });
       } else {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({
+          behavior: reducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
       }
     },
-    [lenis],
+    [lenis, reducedMotion],
   );
 }
 
@@ -207,8 +166,6 @@ interface TocClientProps {
 }
 
 export function TableOfContentsClient({ toc, className }: TocClientProps) {
-  const mounted = useMounted();
-  const isLargeScreen = useIsLargeScreen();
   const scrollTo = useLenisScrollTo();
 
   const itemIds = React.useMemo(
@@ -224,63 +181,59 @@ export function TableOfContentsClient({ toc, className }: TocClientProps) {
 
   // Nothing to show a TOC for — bail before rendering either variant.
   if (!toc?.length) return null;
-  if (!mounted) return null;
 
   return (
     <>
-      {/* Desktop TOC */}
-      {isLargeScreen && (
-        <div className={cn("w-56 sm:w-64 shrink-0", className)}>
-          <div className="sticky top-24 self-start rounded-lg border border-border bg-muted/40 p-4">
-            <p className="font-bold text-sm sm:text-lg py-2 flex items-center gap-2">
-              <ChevronRight className="size-4 sm:size-5" />
-              On This Page
-            </p>
-            <hr className="my-2" />
-            <TreeClient
-              tree={toc}
-              activeItem={activeHeading}
-              onLinkClick={scrollTo}
-            />
-          </div>
+      {/* Desktop TOC — rendered on the server too, so the article column does
+          not shift when it hydrates. */}
+      <div className={cn("hidden w-56 shrink-0 lg:block sm:w-64", className)}>
+        <div className="sticky top-24 self-start rounded-lg border border-border bg-muted/40 p-4">
+          <p className="font-bold text-sm sm:text-lg py-2 flex items-center gap-2">
+            <ChevronRight className="size-4 sm:size-5" />
+            On This Page
+          </p>
+          <hr className="my-2" />
+          <TreeClient
+            tree={toc}
+            activeItem={activeHeading}
+            onLinkClick={scrollTo}
+          />
         </div>
-      )}
+      </div>
 
       {/* Mobile */}
-      {!isLargeScreen && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-1000">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button
-                variant="default"
-                size="icon"
-                className="h-9 w-9 sm:h-10 sm:w-10"
-              >
-                <TableOfContents className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="sr-only">Table of Contents</span>
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="w-[calc(100vw-2rem)] max-w-sm">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
-                  <ChevronRight className="size-4 sm:size-5" /> On This Page
-                </DialogTitle>
-                <DialogDescription className="text-xs sm:text-sm">
-                  Navigate to sections of this page quickly
-                </DialogDescription>
-              </DialogHeader>
-              <hr className="my-2" />
-              <div className="max-h-[50vh] overflow-y-auto pr-2">
-                <TreeClient
-                  tree={toc}
-                  activeItem={activeHeading}
-                  onLinkClick={scrollTo}
-                />
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-      )}
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-1000 lg:hidden">
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button
+              variant="default"
+              size="icon"
+              className="h-9 w-9 sm:h-10 sm:w-10"
+            >
+              <TableOfContents className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span className="sr-only">Table of Contents</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-sm">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
+                <ChevronRight className="size-4 sm:size-5" /> On This Page
+              </DialogTitle>
+              <DialogDescription className="text-xs sm:text-sm">
+                Navigate to sections of this page quickly
+              </DialogDescription>
+            </DialogHeader>
+            <hr className="my-2" />
+            <div className="max-h-[50vh] overflow-y-auto pr-2">
+              <TreeClient
+                tree={toc}
+                activeItem={activeHeading}
+                onLinkClick={scrollTo}
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
     </>
   );
 }
