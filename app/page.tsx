@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import TaglineReveal from "@/components/site-assets/tagline-reveal";
+import { ContactDialog } from "@/components/nav/contact-dialog";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -22,9 +23,11 @@ export default function Home() {
           </p>
 
           <div className="mt-6 flex items-center justify-center gap-4">
-            <Link href="/contact" className="inline-block bg-primary text-primary-foreground px-4 py-2 rounded-md text-base font-semibold">
-              Contact me
-            </Link>
+            <ContactDialog>
+              <button type="button" className="inline-block bg-primary text-primary-foreground px-4 py-2 rounded-md text-base font-semibold">
+                Contact me
+              </button>
+            </ContactDialog>
             <span className="text-sm text-muted-foreground">Recent writing below</span>
           </div>
         </section>
@@ -157,7 +160,9 @@ export default function Home() {
             <h2 className="text-2xl font-semibold">Ready to get started?</h2>
             <p className="mt-4 text-muted-foreground">If you’ve got a project, I’d love to hear about it. Send a quick brief and I’ll get back with timing and next steps.</p>
             <div className="mt-6">
-              <Link href="/contact" className="inline-block bg-primary text-primary-foreground px-4 py-2 rounded-md text-base font-semibold">Contact me</Link>
+              <ContactDialog>
+                <button type="button" className="inline-block bg-primary text-primary-foreground px-4 py-2 rounded-md text-base font-semibold">Contact me</button>
+              </ContactDialog>
             </div>
           </div>
         </div>

@@ -17,6 +17,7 @@ export default function TaglineReveal({ lines }: TaglineRevealProps) {
     if (!el) return;
 
     const wordEls = Array.from(el.querySelectorAll<HTMLElement>("[data-word]"));
+    const timeouts: number[] = [];
 
     const onIntersect: IntersectionObserverCallback = (entries) => {
       entries.forEach((entry) => {
@@ -37,7 +38,7 @@ export default function TaglineReveal({ lines }: TaglineRevealProps) {
             reveal();
           } else {
             // stagger by 80ms per word
-            window.setTimeout(reveal, i * 80);
+            timeouts.push(window.setTimeout(reveal, i * 80));
           }
         });
         observer.disconnect();
@@ -52,7 +53,10 @@ export default function TaglineReveal({ lines }: TaglineRevealProps) {
 
     observer.observe(el);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      timeouts.forEach((id) => window.clearTimeout(id));
+    };
   }, [reducedMotion]);
 
   return (

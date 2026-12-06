@@ -25,13 +25,6 @@ const SIZE_SPRING = {
   damping: 28,
   mass: 0.4,
 };
-const DOT_SPRING = {
-  type: "spring" as const,
-  stiffness: 900,
-  damping: 40,
-  mass: 0.2,
-};
-
 const FADE = { duration: durations.fast };
 const INSTANT = { duration: 0 };
 
@@ -140,10 +133,16 @@ export function Cursor() {
     // rather than half-initializing.
     if (typeof window.PointerEvent === "undefined") return;
 
+    // Touch-only devices never show this cursor. Skip the document listeners
+    // entirely instead of filtering every touch event. `any-pointer` keeps
+    // hybrid laptops with a mouse attached working.
+    if (!window.matchMedia("(any-pointer: fine)").matches) return;
+
     const reducedMql = window.matchMedia("(prefers-reduced-motion: reduce)");
     state.current.reduced = reducedMql.matches;
     const handleReducedChange = (e: MediaQueryListEvent) => {
       state.current.reduced = e.matches;
+      if (e.matches) animate(visible, 0, INSTANT);
     };
     // Safari < 14 fallback
     if (reducedMql.addEventListener) {
@@ -205,19 +204,33 @@ export function Cursor() {
     };
 
     const moveTo = (x: number, y: number) => {
-      animate(dotX, x, opts(DOT_SPRING));
-      animate(dotY, y, opts(DOT_SPRING));
+      // The dot is glued to the pointer; only the ring trails.
+      dotX.set(x);
+      dotY.set(y);
       if (state.current.activeEl) return; // ring pinned to element bounds in takeover
       animate(ringX, x, opts(RING_SPRING));
       animate(ringY, y, opts(RING_SPRING));
     };
 
     const showCursor = () => {
-      if (!state.current.isFinePointer) return;
+      // Reduced-motion users keep the native cursor (see globals.css); never
+      // draw the custom one on top of it.
+      if (!state.current.isFinePointer || state.current.reduced) return;
       animate(visible, 1, FADE);
     };
     const hideCursor = () => {
       animate(visible, 0, FADE);
+    };
+
+    // Coalesce pointer events into one update per frame. High-frequency mice
+    // and trackpads can fire several move events per frame; animating on each
+    // one creates needless work and is the main source of cursor jank.
+    let moveRaf = 0;
+    let pendingX = 0;
+    let pendingY = 0;
+    const flushMove = () => {
+      moveRaf = 0;
+      moveTo(pendingX, pendingY);
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -235,7 +248,9 @@ export function Cursor() {
 
       state.current.lastX = e.clientX;
       state.current.lastY = e.clientY;
-      moveTo(e.clientX, e.clientY);
+      pendingX = e.clientX;
+      pendingY = e.clientY;
+      if (moveRaf === 0) moveRaf = requestAnimationFrame(flushMove);
     };
 
     const handlePointerOver = (e: PointerEvent) => {
@@ -343,6 +358,7 @@ export function Cursor() {
       window.removeEventListener("scroll", resync);
       window.removeEventListener("resize", resync);
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(moveRaf);
       resizeObserver.disconnect();
       if (reducedMql.removeEventListener) {
         reducedMql.removeEventListener("change", handleReducedChange);

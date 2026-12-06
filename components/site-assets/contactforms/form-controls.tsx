@@ -1,7 +1,6 @@
 import type {
   InputHTMLAttributes,
   ReactNode,
-  SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
 
@@ -34,18 +33,6 @@ export function TextField({
   ...props
 }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(inputClassName, className)} {...props} />;
-}
-
-export function SelectField({
-  className,
-  children,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select className={cn(inputClassName, className)} {...props}>
-      {children}
-    </select>
-  );
 }
 
 export function TextAreaField({
