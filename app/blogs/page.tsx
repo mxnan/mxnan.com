@@ -60,11 +60,16 @@ export default function BlogPage() {
   return (
     <div className="relative space-y-8 ">
       <JsonLd data={blogSchema(posts)} />
-      <section className="space-y-3 text-center">
-        <h1>Blog</h1>
-        <p>
-          Long-form notes, experiments, and write-ups about building with
-          Next.js, React, and the modern web.
+      <section className="max-w-2xl">
+        <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase">
+          Writing
+        </p>
+        <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance md:text-5xl">
+          Essays, notes, and case studies.
+        </h1>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          Long-form notes on product design, front-end engineering, and building
+          interfaces people actually use.
         </p>
       </section>
 
@@ -72,7 +77,6 @@ export default function BlogPage() {
         <div className="space-y-0 divide-y divide-border">
           {posts.map((post) => (
             <div
-              data-cursor="takeover"
               key={post.slug}
               className="group rounded-lg border bg-card/50 p-4 shadow-sm transition hover:-translate-y-0.5 hover:bg-card hover:shadow-md"
             >

@@ -14,10 +14,10 @@ export const SITE_NAME = "mxnan";
 export const SITE_LOCALE = "en_US";
 
 export const SITE_TITLE =
-  "mxnan — Freelance Product Design & Front-End";
+  "mxnan — Product Design & Front-End for Early-Stage Teams";
 
 export const SITE_DESCRIPTION =
-  "Freelance product design and front-end for early-stage teams. Clear decisions, fast turnarounds, and readable code. Reply within 48 hours.";
+  "Manan Negi designs and builds frontends for early-stage teams. Landing pages, product interfaces, and front-end rescues. Reply within 48 hours.";
 
 export const SITE_KEYWORDS = [
   "freelance product design",

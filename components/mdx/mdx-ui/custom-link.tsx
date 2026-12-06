@@ -15,7 +15,6 @@ const CustomLink = ({ href = "", children, ...props }: CustomLinkProps) => {
       <Link 
       href={href} 
       {...props}    
-      data-cursor="takeover"
       className={cn(buttonVariants({ variant: "default" }),"px-2 py-0.5")}>
         {children}
       </Link>
@@ -39,7 +38,6 @@ const CustomLink = ({ href = "", children, ...props }: CustomLinkProps) => {
       target="_blank"
       rel="noopener noreferrer"
       {...props}
-      data-cursor="invert"
       className={cn(buttonVariants({ variant: "secondary" }),"px-2 py-0.5")}
     >
       {children}

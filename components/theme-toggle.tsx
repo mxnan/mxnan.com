@@ -45,9 +45,9 @@ const ThemeToggle = () => {
     return (
         <Button
             onClick={toggleTheme}
-            variant="default"
+            variant="ghost"
             size="icon"
-            className="hover:bg-muted-foreground"
+            className="h-11 w-11 text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Toggle theme"
         >
             <span className="relative flex h-5 w-5 items-center justify-center">

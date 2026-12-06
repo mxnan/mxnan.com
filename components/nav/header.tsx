@@ -1,54 +1,50 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 import ThemeToggle from "../theme-toggle";
-import { Button } from "../ui/button";
-import { HEADER_NAV } from "@/config/navigation";
-import { ProgressRing } from "../site-assets/effects/progress-ring";
+
+const NAV = [
+  { label: "Work", href: "/#work", className: "" },
+  { label: "Writing", href: "/blogs", className: "hidden md:inline-flex" },
+  { label: "About", href: "/#about", className: "hidden sm:inline-flex" },
+  { label: "Contact", href: "/contact", className: "" },
+] as const;
 
 export default function Header() {
   const pathname = usePathname();
-  return (
-    <header className="fixed inset-x-0 top-4 z-50">
-      <div className="mx-auto w-max">
-        <nav
-          className="mt-4 p-3 rounded-full border bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/20 w-max "
-          aria-label="Main navigation"
-          data-cursor="invert" 
-        >
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2">
-                  <ProgressRing />
-            <ThemeToggle />
-            </div>
-        
 
-            {/* Desktop nav items */}
-            <div className="flex items-center gap-2 ml-2">
-              {HEADER_NAV.map(({ label, href, icon: Icon, ariaLabel }) => {
-                const isActive = pathname === href;
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={isActive ? "page" : undefined}
-                    // data-cursor-magnetic
-                    // data-cursor="pointer"
-                  >
-                    <Button
-                      variant={isActive ? "default" : "ghost"}
-                      size="icon"
-                      title={label}
-                      aria-label={ariaLabel}
-                      className="transition-transform duration-[var(--duration-base)] ease-in-out transform-gpu hover:-translate-y-0.5 hover:scale-105 focus-visible:scale-105"
-                    >
-                      <Icon size={16} className="stroke-3" />
-                    </Button>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6 md:px-8">
+        <Link
+          href="/"
+          className="inline-flex h-11 items-center font-mono text-sm font-medium tracking-tight"
+          aria-label="mxnan, home"
+        >
+          mxnan<span className="text-muted-foreground">.com</span>
+        </Link>
+
+        <nav aria-label="Main navigation" className="flex items-center gap-0.5">
+          {NAV.map(({ label, href, className }) => {
+            const isActive = !href.includes("#") && pathname === href;
+            return (
+              <Link
+                key={label}
+                href={href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "inline-flex h-11 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                  isActive && "text-foreground",
+                  className,
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
+          <ThemeToggle />
         </nav>
       </div>
     </header>

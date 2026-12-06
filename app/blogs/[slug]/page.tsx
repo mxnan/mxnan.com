@@ -84,14 +84,39 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       />
 
       <article className="flex min-w-0 flex-1 flex-col gap-8">
+        <header className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+            <time dateTime={new Date(post.date).toISOString()}>
+              {new Date(post.date).toLocaleDateString("en", {
+                year: "numeric",
+                month: "short",
+                day: "2-digit",
+              })}
+            </time>
+            {post.readingTime?.text && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{post.readingTime.text}</span>
+              </>
+            )}
+          </div>
+          <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">
+            {post.title}
+          </h1>
+          {post.description && (
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              {post.description}
+            </p>
+          )}
+        </header>
+
         <Image
-          data-cursor="invert"
           src={post.image ?? DEFAULT_OG_IMAGE}
           alt={post.title}
           width={1200}
           height={630}
           sizes="(max-width: 768px) 100vw, 768px"
-          className="mb-8 h-auto w-full rounded-lg"
+          className="h-auto w-full rounded-lg"
           priority
         />
         <MDXContent code={post.body} />

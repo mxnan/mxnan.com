@@ -27,7 +27,6 @@ export function MDXImage({
           alt={alt}
           width={width}
           height={height}
-          data-cursor="invert"
           onLoad={(event) => {
             setLoaded(true);
             onLoad?.(event);

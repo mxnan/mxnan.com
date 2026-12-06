@@ -6,7 +6,6 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { durations } from "@/lib/motion/easings";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, TableOfContents } from "lucide-react";
-import { useLenis } from "lenis/react";
 
 export interface TocEntry {
   items?: TocEntry[];
@@ -102,29 +101,21 @@ function useActiveItem(itemIds: (string | undefined)[]) {
   return activeId;
 }
 
-// ─── Lenis scroll handler ──────────────────────────────────────────────────────
+// ─── Scroll handler ───────────────────────────────────────────────────────────
 
-function useLenisScrollTo() {
-  const lenis = useLenis();
+function useSectionScroll() {
+  return React.useCallback((href: string) => {
+    const id = href.startsWith("#") ? href.slice(1) : href;
+    const target = document.getElementById(id);
+    if (!target) return;
 
-  return React.useCallback(
-    (href: string) => {
-      const id = href.startsWith("#") ? href.slice(1) : href;
-      const target = document.getElementById(id);
-      if (!target) return;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches
+      ? "auto"
+      : "smooth";
 
-      if (lenis) {
-        lenis.scrollTo(target, {
-          offset: -80,
-          duration: 1.2,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        });
-      } else {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    },
-    [lenis],
-  );
+    target.scrollIntoView({ behavior, block: "start" });
+  }, []);
 }
 
 // ─── Tree component ───────────────────────────────────────────────────────────
@@ -209,7 +200,7 @@ interface TocClientProps {
 export function TableOfContentsClient({ toc, className }: TocClientProps) {
   const mounted = useMounted();
   const isLargeScreen = useIsLargeScreen();
-  const scrollTo = useLenisScrollTo();
+  const scrollTo = useSectionScroll();
 
   const itemIds = React.useMemo(
     () =>

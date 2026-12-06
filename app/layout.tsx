@@ -112,17 +112,19 @@ export default function RootLayout({
           {/* skip link for keyboard users */}
           <a
             href="#content"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:bg-background focus:text-foreground focus:px-3 focus:py-2 focus:rounded"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:bg-background focus:text-foreground focus:px-3 focus:py-2 focus:rounded focus:outline-2 focus:outline-ring"
           >
             Skip to content
           </a>
 
+          <Header />
+
           <main id="content" className="relative w-full">
-            <Header />
-            <div className="relative w-full h-full mt-32">{children}</div>
-            <Footer />
-            <Toaster />
+            {children}
           </main>
+
+          <Footer />
+          <Toaster />
         </Providers>
       </body>
     </html>

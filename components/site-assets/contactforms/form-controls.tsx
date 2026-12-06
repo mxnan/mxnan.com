@@ -8,7 +8,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 export const inputClassName =
-  "mt-2 flex h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
+  "mt-2 flex h-11 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
 
 type FieldProps = {
   id: string;
@@ -54,7 +54,7 @@ export function TextAreaField({
 }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={cn(inputClassName, "resize-y scrollbar-none py-2", className)}
+      className={cn(inputClassName, "h-auto min-h-32 resize-y scrollbar-none py-2", className)}
       {...props}
     />
   );
