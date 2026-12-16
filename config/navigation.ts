@@ -1,4 +1,4 @@
-import { Home, BookText, MailPlus, type LucideIcon } from "lucide-react";
+import { BookText, MailPlus, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   label: string;
@@ -10,16 +10,10 @@ export interface NavItem {
 
 export const HEADER_NAV: NavItem[] = [
   {
-    label: "Home",
-    href: "/",
-    icon: Home,
-    ariaLabel: "Navigate to home",
-  },
-  {
-    label: "Blogs",
+    label: "Articles",
     href: "/blogs",
     icon: BookText,
-    ariaLabel: "View blog posts",
+    ariaLabel: "Read the articles",
   },
   {
     label: "Contact",

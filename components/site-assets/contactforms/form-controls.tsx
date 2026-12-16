@@ -7,7 +7,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 export const inputClassName =
-  "mt-2 flex h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
+  "mt-2 block w-full min-w-0 rounded-xl border border-input bg-background px-3.5 text-base text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-150 ease-[var(--ease)] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50";
 
 type FieldProps = {
   id: string;
@@ -20,7 +20,7 @@ type FieldProps = {
 export function Field({ id, label, children, className }: FieldProps) {
   return (
     <div className={cn("flex min-w-0 flex-col", className)}>
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
         {label}
       </label>
       {children}
@@ -32,7 +32,7 @@ export function TextField({
   className,
   ...props
 }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(inputClassName, className)} {...props} />;
+  return <input className={cn(inputClassName, "h-11", className)} {...props} />;
 }
 
 export function TextAreaField({
@@ -41,7 +41,11 @@ export function TextAreaField({
 }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={cn(inputClassName, "resize-y scrollbar-none py-2", className)}
+      className={cn(
+        inputClassName,
+        "min-h-28 resize-none py-2.5 leading-relaxed scrollbar-none",
+        className,
+      )}
       {...props}
     />
   );

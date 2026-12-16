@@ -1,75 +1,73 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ThemeToggle from "../theme-toggle";
-import { Button } from "../ui/button";
 import { HEADER_NAV } from "@/config/navigation";
-import { ProgressRing } from "../site-assets/effects/progress-ring";
+import { cn } from "@/lib/utils";
+import ThemeToggle from "../theme-toggle";
 import { ContactDialog } from "./contact-dialog";
+
+const itemClassName =
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-medium text-muted-foreground outline-none transition-[color,background-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97]";
 
 export default function Header() {
   const pathname = usePathname();
+
   return (
-    <header className="fixed inset-x-0 top-4 z-50">
-      <div className="mx-auto w-max">
-        <nav
-          className="mt-4 p-3 rounded-full border bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/20 w-max "
-          aria-label="Main navigation"
-          data-cursor="invert" 
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 lg:px-6">
+      <nav
+        aria-label="Main navigation"
+        className="material-chrome mx-auto flex w-full max-w-xl items-center justify-between gap-2 rounded-full p-1.5 pl-3"
+      >
+        <Link
+          href="/"
+          aria-label="mxnan home"
+          className="inline-flex h-11 shrink-0 items-center rounded-full px-2 text-base font-semibold tracking-[-0.03em] text-foreground outline-none transition-[color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97]"
         >
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2">
-                  <ProgressRing />
-            <ThemeToggle />
-            </div>
-        
+          mxnan
+        </Link>
 
-            {/* Desktop nav items */}
-            <div className="flex items-center gap-2 ml-2">
-              {HEADER_NAV.map(({ label, href, dialog, icon: Icon, ariaLabel }) => {
-                const isActive = href ? pathname === href : false;
-                const className =
-                  "transition-transform duration-[var(--duration-base)] ease-in-out transform-gpu hover:-translate-y-0.5 hover:scale-105 focus-visible:scale-105";
-
-                if (dialog === "contact") {
-                  return (
-                    <ContactDialog key={label}>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        title={label}
-                        aria-label={ariaLabel}
-                        className={className}
-                      >
-                        <Icon size={16} className="stroke-3" />
-                      </Button>
-                    </ContactDialog>
-                  );
-                }
-
-                return (
-                  <Button
-                    key={href}
-                    asChild
-                    variant={isActive ? "default" : "ghost"}
-                    size="icon"
-                    className={className}
+        <div className="flex items-center gap-0.5">
+          {HEADER_NAV.map(({ label, href, dialog, icon: Icon, ariaLabel }) => {
+            if (dialog === "contact") {
+              return (
+                <ContactDialog key={label}>
+                  <button
+                    type="button"
+                    aria-label={ariaLabel}
+                    className={itemClassName}
                   >
-                    <Link
-                      href={href!}
-                      title={label}
-                      aria-label={ariaLabel}
-                      aria-current={isActive ? "page" : undefined}
-                    >
-                      <Icon size={16} className="stroke-3" />
-                    </Link>
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
-        </nav>
-      </div>
+                    <Icon size={16} aria-hidden="true" />
+                    <span className="hidden sm:inline">{label}</span>
+                  </button>
+                </ContactDialog>
+              );
+            }
+
+            const isActive = href
+              ? pathname === href || pathname.startsWith(`${href}/`)
+              : false;
+
+            return (
+              <Link
+                key={href}
+                href={href!}
+                aria-label={ariaLabel}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  itemClassName,
+                  isActive && "bg-muted text-foreground",
+                )}
+              >
+                <Icon size={16} aria-hidden="true" />
+                <span className="hidden sm:inline">{label}</span>
+              </Link>
+            );
+          })}
+
+          <ThemeToggle />
+        </div>
+      </nav>
     </header>
   );
 }

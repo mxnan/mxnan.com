@@ -38,6 +38,11 @@ export function SubmitButton({
   const reducedMotion = useReducedMotion();
   const isSubmitting = status === "sending";
   const isSuccessful = status === "success";
+  const label = isSubmitting
+    ? "Sending…"
+    : isSuccessful
+      ? successLabel
+      : submitLabel;
   const Icon = isSubmitting ? Loader2 : isSuccessful ? MailCheck : Send;
   const iconState = isSubmitting ? "sending" : isSuccessful ? "success" : "idle";
 
@@ -49,7 +54,7 @@ export function SubmitButton({
       disabled={isSubmitting}
       className={cn("flex items-center gap-3", className)}
     >
-      <span>{isSuccessful ? successLabel : submitLabel}</span>
+      <span aria-live="polite">{label}</span>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={iconState}

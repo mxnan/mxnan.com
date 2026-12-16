@@ -1,6 +1,5 @@
 "use client";
 
-import emailjs from "@emailjs/browser";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -28,6 +27,8 @@ export function useEmailJsForm() {
     setStatus("sending");
 
     try {
+      // Load the EmailJS client on submit so the dialog itself opens instantly.
+      const emailjs = (await import("@emailjs/browser")).default;
       await emailjs.sendForm(serviceId, templateId, formRef.current, {
         publicKey,
       });
