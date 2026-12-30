@@ -51,7 +51,7 @@ export function ProjectBriefForm({ className }: { className?: string }) {
         status={status}
         submitLabel="Send brief"
         successLabel="Brief sent"
-        className="mt-5 h-12 w-full rounded-full px-5 text-sm font-medium"
+        className="mt-5 h-12 w-min rounded-full px-5 text-sm font-medium"
       />
     </form>
   );

@@ -20,28 +20,30 @@ export function ContactDialog({ children }: { children: ReactNode }) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent
         showCloseButton={false}
-        className="block max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-[30rem] gap-0 overflow-y-auto rounded-3xl border border-border bg-card p-0 text-foreground shadow-2xl ring-0 sm:max-w-[30rem]"
+        className="block max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-[30rem] gap-0 overflow-y-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-[0_24px_64px_-24px_rgb(0_0_0/0.35)] ring-0 sm:max-w-[30rem]"
       >
-        <div className="px-6 pt-6 pr-16 sm:px-7 sm:pt-7 sm:pr-16">
-          <DialogTitle className="text-xl font-semibold tracking-[-0.02em] text-foreground">
-            Tell me about your project
-          </DialogTitle>
-          <DialogDescription className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            Share a few details and I’ll reply within 48 hours.
-          </DialogDescription>
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 sm:px-7 sm:pt-7">
+          <div className="min-w-0">
+            <DialogTitle className="text-xl font-semibold tracking-[-0.02em] text-foreground">
+              Tell me about your project
+            </DialogTitle>
+            <DialogDescription className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              Share a few details and I’ll reply within 48 hours.
+            </DialogDescription>
+          </div>
+
+          <DialogClose asChild>
+            <button
+              type="button"
+              aria-label="Close contact form"
+              className="-mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-[color,background-color,scale] duration-(--duration-fast) ease-[var(--ease-out)] hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-95 motion-reduce:transition-none"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </DialogClose>
         </div>
 
         <ProjectBriefForm className="px-6 pt-5 pb-6 sm:px-7 sm:pb-7" />
-
-        <DialogClose asChild>
-          <button
-            type="button"
-            aria-label="Close contact form"
-            className="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-full text-muted-foreground outline-none transition-[color,background-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.95] sm:top-4 sm:right-4"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </DialogClose>
       </DialogContent>
     </Dialog>
   );
